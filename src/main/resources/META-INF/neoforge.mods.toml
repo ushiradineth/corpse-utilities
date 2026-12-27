@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "corpseutilities"
+version = "${mod_version}"
+displayName = "Corpse Utilities"
+authors = "Corpse Utilities contributors"
+description = '''
+Server-side addon for Corpse by henkelmax. Adds /corpse tp, /corpse summon and /corpse locate
+so players can teleport to their own corpse or summon it to them, without operator permissions.
+Players do not need this mod installed; only the server does (Corpse is still required on both sides as upstream).
+'''
+
+[[dependencies.corpseutilities]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.268,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.corpseutilities]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.corpseutilities]]
+modId = "corpse"
+type = "required"
+versionRange = "[1.21.1-1.1.22]"
+ordering = "AFTER"
+side = "BOTH"

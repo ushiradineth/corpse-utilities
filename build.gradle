@@ -1,0 +1,96 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version "${moddevgradle_version}"
+}
+
+group = 'dev.corpseutilities'
+version = mod_version
+base {
+    archivesName = 'corpseutilities'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(java_version as int)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+neoForge {
+    version = neoforge_version
+
+    runs {
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        client {
+            client()
+            gameDirectory = file('run/client')
+            programArgument '--username'
+            programArgument 'CorpseDev'
+        }
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gameTest
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'corpseutilities'
+        }
+    }
+
+    mods {
+        corpseutilities {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gameTest)
+        }
+    }
+}
+
+dependencies {
+    // Compile + dev-runtime dependency on Corpse. Not bundled into our jar:
+    // servers must install Corpse itself (declared required in neoforge.mods.toml).
+    implementation "maven.modrinth:corpse:${corpse_modrinth_version}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+tasks.named('check') { dependsOn tasks.named('gameTestClasses') }
+tasks.named('jar') {
+    from('LICENSE')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+processResources {
+    inputs.property 'mod_version', mod_version
+    inputs.property 'neoforge_version', neoforge_version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'mod_version': mod_version, 'neoforge_version': neoforge_version
+    }
+}
